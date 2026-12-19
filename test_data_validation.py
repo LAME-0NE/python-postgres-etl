@@ -1,3 +1,5 @@
+# Test that transform_users() skips records with invalid or missing fields.
+
 from transform import transform_users
 
 test_data = [

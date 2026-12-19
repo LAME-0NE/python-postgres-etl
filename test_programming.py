@@ -1,3 +1,5 @@
+# Test handling of SQL programming errors, such as invalid SQL syntax.
+
 from db_connection import get_connection
 import psycopg
 import logging

@@ -1,3 +1,5 @@
+# Test that database configuration values load from the .env file.
+
 from config import DB_HOST, DB_NAME, DB_PORT, DB_USER
 
 print("Host:", DB_HOST)

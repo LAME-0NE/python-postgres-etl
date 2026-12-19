@@ -1,3 +1,5 @@
+# Test handling of database integrity errors, such as duplicate primary keys.
+
 from db_connection import get_connection
 import psycopg
 import logging
