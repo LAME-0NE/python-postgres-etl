@@ -1,0 +1,7 @@
+.env    
+.venv/
+__ppycache__/
+*.pyc
+*.log
+
+    
