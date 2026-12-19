@@ -1,0 +1,13 @@
+services:
+  etl:
+    build: .
+    env_file:
+      - .env
+    environment:
+      DB_HOST: my-postgres
+    networks:
+      - my-data-network
+
+networks:
+  my-data-network:
+    external: true

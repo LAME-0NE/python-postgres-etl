@@ -9,6 +9,7 @@ This project extracts user data from a REST API, transforms and validates the da
 - Python 3.13
 - PostgreSQL 17
 - Docker
+- Docker Compose
 - Psycopg 3
 - Requests
 - python-dotenv
@@ -25,6 +26,7 @@ This project extracts user data from a REST API, transforms and validates the da
 - Maintains logs of ETL pipeline execution.
 - Uses environment variables to manage database configuration.
 - Includes tests for configuration, connectivity, data validation, and database errors.
+- Runs the ETL application inside a Docker container.
 
 ## Project Structure
 
@@ -44,8 +46,11 @@ python-postgres-etl/
 ├── test_integrity.py
 ├── test_programming.py
 │
-├── requirements.txt
+├── Dockerfile
+├── compose.yaml
+├── .dockerignore
 ├── .gitignore
+├── requirements.txt
 └── README.md
 ```
 
@@ -83,12 +88,9 @@ pip install -r requirements.txt
 
 ## Database Prerequisites
 
-Before running the ETL pipeline:
+Before running the ETL pipeline, PostgreSQL must be installed and running, and a database must be created.
 
-1. Install and start PostgreSQL.
-2. Create a PostgreSQL database.
-3. Ensure the database connection details are correctly configured in the `.env` file.
-4. The pipeline requires a `users` table with the expected columns. The table must be created before running the pipeline.
+The pipeline requires a `users` table with the expected columns.
 
 ### Users Table
 
@@ -116,13 +118,97 @@ DB_USER=your_database_user
 DB_PASSWORD=your_database_password
 ```
 
-## Run the ETL Pipeline
+## Docker Setup
+
+This project uses Docker to run the Python ETL application in a container and connect it to an existing PostgreSQL container.
+
+### Architecture
+
+- **Python ETL:** Runs inside a Docker container managed by Docker Compose.
+- **PostgreSQL:** Runs in a separate PostgreSQL container named `my-postgres`.
+- **Docker Network:** Both containers communicate through the external Docker network `my-data-network`.
+
+### Prerequisites
+
+- Docker Desktop installed and running.
+- A configured `.env` file in the project root.
+- A PostgreSQL container named `my-postgres`.
+- A Docker network named `my-data-network`.
+
+### 1. Create the Docker Network
+
+```bash
+docker network create my-data-network
+```
+
+Run this command only if the my-data-network network does not already exist.
+
+### 2. Start the PostgreSQL Container
+
+If you don't already have a PostgreSQL container, create one using:
+
+```bash
+docker run -d \
+  --name my-postgres \
+  --network my-data-network \
+  -e POSTGRES_DB=your_database_name \
+  -e POSTGRES_USER=your_database_user \
+  -e POSTGRES_PASSWORD=your_database_password \
+  -p 127.0.0.1:5432:5432 \
+  -v postgres-data:/var/lib/postgresql/data \
+  postgres:17
+```
+
+Replace the example database settings with the values from your `.env` file.
+
+Create the required `users` table in PostgreSQL before running the ETL pipeline.
+
+If you already have a PostgreSQL container and network, reuse them instead of creating another container.
+
+### 3. Build the ETL Image
+
+```bash
+docker compose build
+```
+
+### 4. Run the ETL Pipeline in Docker
+
+```bash
+docker compose run --rm etl
+```
+
+### 5. Verify Database Records
+
+```bash
+docker exec -it my-postgres psql -U your_database_user -d your_database_name -c "SELECT COUNT(*) FROM users;"
+```
+
+### Important Configuration
+
+When Python runs directly on Windows, it connects to PostgreSQL using:
+
+```text
+DB_HOST=localhost
+```
+
+When Python runs inside Docker, it connects using the PostgreSQL container hostname:
+
+```text
+DB_HOST=my-postgres
+```
+
+Docker Compose provides the appropriate `DB_HOST` value to the ETL container.
+
+The PostgreSQL container must be running before executing the ETL pipeline.
+
+## Run the ETL Pipeline Locally
 
 Execute the following command from the project root directory:
 
 ```bash
 python main.py
 ```
+
 ## Testing
 
 The project includes test scripts to verify:
