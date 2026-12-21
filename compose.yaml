@@ -7,6 +7,8 @@ services:
       DB_HOST: my-postgres
     networks:
       - my-data-network
+    volumes:
+      - ./logs:/app/logs
 
 networks:
   my-data-network:

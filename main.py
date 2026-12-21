@@ -6,9 +6,12 @@ import requests
 import psycopg
 
 logging.basicConfig(
-    filename = "etl_pipeline.log",
     level = logging.INFO,
-    format = "%(asctime)s - %(levelname)s - %(message)s"
+    format = "%(asctime)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.FileHandler("logs/etl_pipeline.log"),
+        logging.StreamHandler()
+    ]
 )
 
 try:
@@ -33,24 +36,31 @@ try:
 
 except requests.exceptions.Timeout:
     logging.exception("API request timed out")
+    raise
 
 except requests.exceptions.ConnectionError:
     logging.exception("Connection Failed")
+    raise
 
 except requests.exceptions.HTTPError:
     logging.exception("HTTP error occurred")
+    raise
 
 except psycopg.OperationalError:
     logging.exception("Database connection or operational problem")
+    raise
 
 except psycopg.ProgrammingError:
     logging.exception("SQL or programming mistake")
+    raise
 
 except psycopg.IntegrityError:
-    logging.exception("Data violates a database constraint")        
+    logging.exception("Data violates a database constraint")
+    raise        
 
 except Exception:
     logging.exception("An unexpected error occurred")
+    raise
 
 else:
     logging.info("Data loading completed successfully")

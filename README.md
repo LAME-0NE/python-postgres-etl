@@ -27,6 +27,7 @@ This project extracts user data from a REST API, transforms and validates the da
 - Uses environment variables to manage database configuration.
 - Includes tests for configuration, connectivity, data validation, and database errors.
 - Runs the ETL application inside a Docker container.
+- Supports automated ETL execution using Windows Task Scheduler.
 
 ## Project Structure
 
@@ -46,8 +47,12 @@ python-postgres-etl/
 ├── test_integrity.py
 ├── test_programming.py
 │
+├── logs/
+│   └── etl_pipeline.log       # Generated at runtime; not committed
+│
 ├── Dockerfile
 ├── compose.yaml
+├── run_etl.ps1
 ├── .dockerignore
 ├── .gitignore
 ├── requirements.txt
@@ -76,7 +81,7 @@ python -m venv .venv
 
 ### 4. Activate the virtual environment (Windows)
 
-```bash
+```powershell
 .venv\Scripts\Activate.ps1
 ```
 
@@ -141,7 +146,7 @@ This project uses Docker to run the Python ETL application in a container and co
 docker network create my-data-network
 ```
 
-Run this command only if the my-data-network network does not already exist.
+Run this command only if the `my-data-network` network does not already exist.
 
 ### 2. Start the PostgreSQL Container
 
@@ -207,6 +212,39 @@ Execute the following command from the project root directory:
 
 ```bash
 python main.py
+```
+
+## Automated ETL Execution
+
+The ETL pipeline can be executed automatically using Windows Task Scheduler.
+
+### Automation Setup
+
+- `run_etl.ps1` runs the Dockerized ETL pipeline.
+- Windows Task Scheduler is configured to execute the script daily at 10:00 AM.
+- The task runs only when the user is logged in.
+- The computer must be awake, with Docker Desktop and the PostgreSQL container running.
+
+### Manual Execution
+
+Run the following command from the project directory:
+
+```powershell
+.\run_etl.ps1
+```
+
+### Logging
+
+Pipeline logs are stored persistently in:
+
+`logs/etl_pipeline.log`
+
+The Docker Compose bind mount keeps the log file available on the Windows host even after the temporary ETL container is removed.
+
+To view the latest log entries:
+
+```powershell
+Get-Content .\logs\etl_pipeline.log -Tail 10
 ```
 
 ## Testing
